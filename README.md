@@ -51,28 +51,38 @@ Instead of always running the full pipeline, `/team` triages the task first:
 
 ## Installation
 
-### Option A: Global (available in all projects)
-
-Copy the command files to your global Claude Code commands directory:
+### Quick install (recommended)
 
 ```bash
+git clone https://github.com/Co4an/claude-dev-team.git
+cd claude-dev-team
+./install.sh
+```
+
+The installer will:
+- Check for existing files and skip them (no silent overwrites)
+- Track which files it installed so updates don't touch your customizations
+
+### Install options
+
+```bash
+./install.sh              # install, skip existing files
+./install.sh --force      # overwrite existing files (backs up originals as .bak)
+./install.sh --update     # update only files originally installed by this project
+./install.sh --dry-run    # show what would happen without doing anything
+./install.sh --uninstall  # remove installed commands
+```
+
+### Manual install
+
+```bash
+# Global (all projects)
 mkdir -p ~/.claude/commands
 cp commands/*.md ~/.claude/commands/
-```
 
-### Option B: Per-project
-
-Copy to a specific project's `.claude/commands/` directory:
-
-```bash
+# Per-project
 mkdir -p your-project/.claude/commands
 cp commands/*.md your-project/.claude/commands/
-```
-
-### Option C: One-liner
-
-```bash
-git clone https://github.com/Co4an/claude-dev-team.git && cp claude-dev-team/commands/*.md ~/.claude/commands/
 ```
 
 ## Usage
@@ -93,6 +103,17 @@ Or use individual agents:
 /pre-commit-check          # quick check before committing
 ```
 
+## Edge cases handled
+
+The commands are designed to work in imperfect environments:
+
+- **No git repo** — commands that need git (review, pre-commit-check) will tell you; others work with files directly
+- **Empty project** — architect designs from scratch, tester sets up test infrastructure
+- **No test framework** — tester auto-detects the language and sets up minimal testing
+- **Monorepo** — agents scope their work to the relevant package/service
+- **No linter configured** — QA falls back to language-specific syntax checks
+- **Huge diffs** — reviewer prioritizes critical files over config/tests
+
 ## Customization
 
 Each command is a markdown file with a prompt template. Edit them to fit your workflow:
@@ -101,6 +122,8 @@ Each command is a markdown file with a prompt template. Edit them to fit your wo
 - Add project-specific review rules to `review.md`
 - Change test framework preferences in `test-agent.md`
 - Add custom QA checks to `qa.md`
+
+After editing, the installer's `--update` flag won't overwrite your customizations.
 
 ## Requirements
 
